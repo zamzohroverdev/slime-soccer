@@ -1077,11 +1077,12 @@ const ABIL={
 };
 function ballInRange(p){ const b=G.ball; return Math.hypot(b.x-p.x,b.y-(p.y-p.r*p.sy*0.5))<p.r*3.4; }
 function useAbility(p,k){
- if(!G||G.state!=='play'||p.cds[k]>0||!canAct(p)) return false;
+ if(!G||G.state!=='play'||p.cds[k]>0) return false; // stunned/frozen/asleep/jailed/time-stopped slimes can still use their ability
  const o=opp(p), ch=CH[p.cid], ab=ch.ab[p.abi||0]||ch.ab[0];
 if(p.cid!=='fernando'&&(G.mode!=='tester'||G.bench)&&(G.playT||0)<(ab.range?2:1.2)){ if(!p.bot&&(p.tooFarT||0)<G.time){ p.tooFarT=G.time+0.6; popText(p.x,p.y-p.r*p.sy-40,'Not yet!','#ffd23a',24); SFX.buzz(); } return false; }
  if(ab.range&&!ballInRange(p)){ if(!p.bot&&(p.tooFarT||0)<G.time){ p.tooFarT=G.time+0.6; popText(p.x,p.y-p.r*p.sy-40,'Too far!','#ff6a6f',24); SFX.buzz(); } return false; }
- const r=ABIL[p.cid][ab.k||0](p,o,p.lv); if(r===false) return false;
+ const dis=!canAct(p); const r=ABIL[p.cid][ab.k||0](p,o,p.lv); if(r===false) return false;
+ { const b=G.ball; if(b.cook&&b.cook.p===p) b.cook.sd=dis; if(b.held===p) b.heldSD=dis; } // a carry started while disabled is not dropped for that same disable
  const cd=G.mode==='tester'&&!p.bot&&!p.dummy?0.5:ab.cd*(1-0.12*p.lv); p.cds[k]=cd; p.cdMax[k]=cd; p.sq=0.5;
  if(wantsCut(p,ab)){ startCut(p,ab); return true; }
  if(ab.big&&!(p.cid==='fireball'&&p.lv>=2&&ab.k===0)) banner(p,ab.n);
@@ -1396,8 +1397,8 @@ function updatePlayer(p,dt){
   if(inp.d&&!p.grounded) p.vy+=3200*dt;
   if(inp.dp&&p.grounded&&p.kickCd<=0){ p.kickCd=0.55; p.sq=0.5; const b=G.ball; const dx=b.x-p.x, dy=b.y-(p.y-p.r*0.4); if(Math.hypot(dx,dy)<p.r+b.r+45&&!b.held){ b.vx=dirA(p)*720+p.vx*0.3; b.vy=-480; b.last=p.i; SFX.kick(); burst(b.x,b.y,10,['#fff'],250); } else tone(200,0.06,'sine',0.08,120);
    if(G.ball.held===p){ releaseHeld(p); } }
-  if(inp.a1) useAbility(p,0);
  } else { p.vx*=Math.pow(0.02,dt); }
+ if(inp.a1&&G.state==='play') useAbility(p,0); // abilities work even while disabled
  if(s.frozen>0||s.jail>0||s.sleep>0||s.root>0){ p.vx=0; }
  p.vy+=2300*(gm<1?0.6:1)*((G.mf&&G.mf.pG)||1)*(G.zones&&G.zones.some(z=>Math.hypot(p.x-z.x,p.y-p.r*0.5-z.y)<z.r)?0.3:1)*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
  if(p.y>=GROUND&&G.mf&&G.mf.pbounce&&p.vy>650&&!s.pound){ p.y=GROUND; p.vy=-p.vy*0.42; p.grounded=false; p.sq=0.4; SFX.bounce(0.4); }
@@ -1412,7 +1413,7 @@ function groundPound(p){ p.st.pound=0; const lv=p.poundLv||0, o=opp(p); impact(p
  ent({type:'ring',x:p.x,y:GROUND,life:0.45,R:600,draw(g){ g.save(); g.globalAlpha=1-this.t/this.life; g.strokeStyle='#fff'; g.lineWidth=8; g.beginPath(); g.ellipse(this.x,this.y,this.R*this.t/this.life,30*this.t/this.life+5,0,0,TAU); g.stroke(); g.restore(); }});
  if(o.grounded&&Math.abs(o.x-p.x)<600){ stun(o,1+lv*0.3); knock(o,Math.sign(o.x-p.x)*300,-500); }
  const b=G.ball; if(Math.abs(b.x-p.x)<450&&b.y>GROUND-200){ b.vy=-850; b.last=p.i; } }
-function releaseHeld(p,soft){ const b=G.ball; b.held=null; if(soft){ b.vx=p.vx*0.5+(Math.random()-0.5)*200; b.vy=-420; b.last=p.i; return; } b.vx=dirA(p)*(820+p.lv*60); b.vy=-360; b.fire=1; b.last=p.i; SFX.kick(); burst(b.x,b.y,20,['#ffcf2a','#c0262c'],300); }
+function releaseHeld(p,soft){ const b=G.ball; b.held=null; b.heldSD=false; if(soft){ b.vx=p.vx*0.5+(Math.random()-0.5)*200; b.vy=-420; b.last=p.i; return; } b.vx=dirA(p)*(820+p.lv*60); b.vy=-360; b.fire=1; b.last=p.i; SFX.kick(); burst(b.x,b.y,20,['#ffcf2a','#c0262c'],300); }
 function spawnTrail(p){ const t=p.eq.trail, x=p.x+rnd(-p.r*0.6,p.r*0.6), y=p.y-rnd(2,p.r*0.6);
  switch(t){
   case 'sparkle': part(x,y,{type:'star',col:'#fff',size:5,life:.5,max:.5}); break;
@@ -1430,14 +1431,14 @@ function updateBall(dt){
  if(b.carried){ b.carried=0; b.rot+=dt*10; b.trail.push([b.x,b.y]); if(b.trail.length>10) b.trail.shift(); b.hist.push([b.x,b.y,b.vx,b.vy]); if(b.hist.length>240) b.hist.shift(); return; }
  if(b.cook){ const ck=b.cook, p=ck.p; ck.t+=dt; const d=dirA(p);
   const fire=()=>{ b.cook=null; const gx=p.side?0:W, gy=GT+(GROUND-GT)*0.45; const dist=Math.abs(gx-b.x); const sp=[1150,1220,1300][ck.lv]; shootBallAt(b,gx,gy-dist*0.16,sp); b.fire=1.2; b.last=p.i; SFX.boom(); impact(b.x,b.y,0.25); burst(b.x,b.y,30,['#ffcf2a','#c0262c','#fff'],450); popText(b.x,b.y-40,'COOKED','#ffcf2a',30); };
-  if(!canAct(p)){ b.cook=null; releaseHeld(p,true); return; }
+  if(!canAct(p)&&!ck.sd){ b.cook=null; releaseHeld(p,true); return; }
   const wig=Math.sin(ck.t*24)*16, hop=Math.abs(Math.sin(ck.t*12))*26;
   b.x=clamp(p.x+d*(p.r+b.r+6)+wig,b.r,W-b.r); b.y=Math.min(GROUND-b.r,p.y-b.r-hop); b.vx=p.vx; b.vy=0; b.rot+=dt*14*d;
   if(Math.random()<0.6) part(b.x,b.y,{col:Math.random()<.5?'#ffcf2a':'#c0262c',size:rnd(3,5),life:.3,max:.3});
   if(Math.random()<0.35) part(p.x+rnd(-p.r*0.6,p.r*0.6),GROUND-3,{col:'rgba(255,255,255,.8)',size:rnd(3,6),vy:-rnd(20,60),life:.25,max:.25});
   if(ck.t>=ck.dur||(p.inp&&p.inp.dp&&ck.t>0.25)||Math.abs((p.side?0:W)-b.x)<300) fire();
   return; }
- if(b.held){ const p=b.held; b.holdT-=dt; b.x=p.x+dirA(p)*8; b.y=p.y-p.r*p.sy-b.r-2; b.vx=p.vx; b.vy=p.vy; b.rot+=dt*8; if(Math.random()<.5) part(b.x,b.y,{col:Math.random()<.5?'#ffcf2a':'#c0262c',size:4,life:.3,max:.3}); if(b.holdT<=0||!canAct(p)||Math.abs((p.side?0:W)-p.x)<300) releaseHeld(p); else { const o=opp(p); if(Math.hypot(b.x-o.x,b.y-(o.y-o.r*o.sy*0.5))<o.r*o.sy*0.5+b.r+o.r*0.5){ releaseHeld(p,true); popText(b.x,b.y-30,'BLOCKED','#fff',22); } } return; }
+ if(b.held){ const p=b.held; b.holdT-=dt; b.x=p.x+dirA(p)*8; b.y=p.y-p.r*p.sy-b.r-2; b.vx=p.vx; b.vy=p.vy; b.rot+=dt*8; if(Math.random()<.5) part(b.x,b.y,{col:Math.random()<.5?'#ffcf2a':'#c0262c',size:4,life:.3,max:.3}); if(b.holdT<=0||(!canAct(p)&&!b.heldSD)||Math.abs((p.side?0:W)-p.x)<300) releaseHeld(p); else { const o=opp(p); if(Math.hypot(b.x-o.x,b.y-(o.y-o.r*o.sy*0.5))<o.r*o.sy*0.5+b.r+o.r*0.5){ releaseHeld(p,true); popText(b.x,b.y-30,'BLOCKED','#fff',22); } } return; }
  const n=4, h=dt/n; const gm=G.grav;
  for(let s=0;s<n;s++){
   // magnets
@@ -1556,7 +1557,7 @@ function step(dt){
  for(const p of G.players) readInput(p);
  const ts=G.timeStop; if(ts){ ts.t-=dt; if(ts.t<=0){ G.timeStop=null; SFX.whoosh(); } }
  const tsA=G.timeStop; // time dome: only things inside the dome around Time Keeper are frozen
- for(const p of G.players){ if(tsA&&tsA.owner!==p.i&&inDome(p.x,p.y-p.r*0.5)){ p.domeFrozen=true; continue; } p.domeFrozen=false; updatePlayer(p,sdt); }
+ for(const p of G.players){ if(tsA&&tsA.owner!==p.i&&inDome(p.x,p.y-p.r*0.5)){ p.domeFrozen=true; if(p.inp&&p.inp.a1&&G.state==='play') useAbility(p,0); continue; } p.domeFrozen=false; updatePlayer(p,sdt); }
  // slime-slime push
  const a=G.players[0], bb=G.players[1]; const dx=bb.x-a.x; const ov=a.r*0.85+bb.r*0.85-Math.abs(dx); if(ov>0&&Math.abs(a.y-bb.y)<Math.min(a.r,bb.r)){ const s=Math.sign(dx)||1; if(a.domeFrozen) bb.x+=s*ov; else if(bb.domeFrozen) a.x-=s*ov; else { a.x-=s*ov/2; bb.x+=s*ov/2; } }
  for(const q of G.players){ q.x=clamp(q.x,q.r*0.6,W-q.r*0.6); if(q.y>GROUND) q.y=GROUND; }
