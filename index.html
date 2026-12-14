@@ -9,6 +9,7 @@ html,body{width:100%;height:100%;background:#0d0d10;overflow:hidden;font-family:
 #c{position:absolute;left:0;top:0;display:block;image-rendering:auto}
 #secret2{position:fixed;right:0;top:0;width:22px;height:22px;z-index:2147483647;background:transparent;opacity:0;cursor:default}
 #secret{position:fixed;left:0;top:0;width:22px;height:22px;z-index:2147483647;background:transparent;opacity:0;cursor:default}
+#secretT{position:fixed;left:0;bottom:0;width:26px;height:26px;z-index:2147483647;background:transparent;opacity:0;cursor:default}
 .screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:10;background:radial-gradient(ellipse at center,rgba(30,10,12,.55),rgba(0,0,0,.85))}
 .screen.on{display:flex}
 .panel{background:linear-gradient(180deg,#1d1d24,#121217);border:3px solid #d0353a;border-radius:18px;padding:22px 26px;box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 0 2px #000;max-width:96vw;max-height:94vh;overflow:auto}
@@ -126,6 +127,7 @@ button.blue{background:linear-gradient(180deg,#4f8dff,#2a5ad0);box-shadow:0 5px 
 <canvas id="c"></canvas>
 <div id="secret"></div>
 <div id="secret2"></div>
+<div id="secretT"></div>
 <div id="toast"></div>
 
 <div id="menu" class="screen on"><canvas id="homeBg"></canvas>
@@ -133,10 +135,10 @@ button.blue{background:linear-gradient(180deg,#4f8dff,#2a5ad0);box-shadow:0 5px 
  <div class="titleWrap"><h1 class="htitle"><span class="w1">SLIME</span> <span class="w2">SOCCER</span></h1><div class="ribbon">- BHS EDITION -</div></div>
  <div class="hpanel">
   <div class="coinbar hcoins"><div class="cc p1c"><small>PLAYER 1</small><b><i class="coin"></i><span class="c1">0</span></b></div><div class="cc p2c"><small>PLAYER 2</small><b><i class="coin"></i><span class="c2">0</span></b></div></div>
-  <div class="hmain"><button class="green big" id="b2p"><span>2 PLAYER</span><small>Local match</small></button><button class="big" id="bBot"><span>VS BOT</span><small>Pick a difficulty</small></button><button class="gold big" id="bShop"><span>SHOP</span><small>Slimes, upgrades, style</small></button><button class="blue big" id="bTester"><span>TESTER</span><small>Try any ability free</small></button></div>
+  <div class="hmain"><button class="green big" id="b2p"><span>2 PLAYER</span><small>Local match</small></button><button class="big" id="bBot"><span>VS BOT</span><small>Pick a difficulty</small></button><button class="gold big" id="bShop"><span>SHOP</span><small>Slimes, upgrades, style</small></button></div>
   <div class="row hopts" id="diffRow"><span class="small" style="margin-right:6px">BOT</span><button class="grey dif" data-d="0">EASY</button><button class="grey dif sel" data-d="1">MEDIUM</button><button class="grey dif" data-d="2">HARD</button><span class="sep"></span><button class="grey" id="bMusic">MUSIC: ON</button><button class="grey" id="bLen">MATCH: FIRST TO 5</button><button class="grey" id="bCut">CUTSCENES: ON</button><button class="grey" id="bCtrl">CONTROLS: P1 WASD / P2 ARROWS</button></div>
   <div class="ctrl" id="ctrlGuide"></div>
-  <div class="small" style="margin-top:8px"><kbd>Esc</kbd> pause &nbsp; <kbd>M</kbd> music &nbsp;-&nbsp; Barcelona High School &nbsp;-&nbsp; GO LOBOS</div>
+  <div class="small" style="margin-top:8px"><kbd>Esc</kbd> pause &nbsp; <kbd>M</kbd> music &nbsp;-&nbsp; Barcelona High School &nbsp;-&nbsp; GO LOBOS &nbsp;-&nbsp; OFFICIAL RELEASE 1.0</div>
  </div>
 </div></div>
 
@@ -164,14 +166,14 @@ button.blue{background:linear-gradient(180deg,#4f8dff,#2a5ad0);box-shadow:0 5px 
 </div></div>
 
 <div id="tester" class="screen"><div class="panel tpanel">
- <div class="shopHead"><button class="grey" id="tBack">BACK</button><h2>ABILITY TESTER <span>EVERYTHING UNLOCKED - NOTHING IS SAVED</span></h2><button class="green" id="tGo2">START</button></div>
+ <div class="shopHead"><button class="grey" id="tBack">BACK</button><h2>PRACTICE ROOM <span>EVERYTHING UNLOCKED - NOTHING IS SAVED</span></h2><button class="green" id="tGo2">START</button></div>
  <div class="tcols">
   <div class="tleft"><h3>1. PICK A SLIME</h3><div class="grid tgrid" id="tChars"></div></div>
   <div class="tside"><h3>2. PICK AN ABILITY</h3><div id="tAbs" class="abopts"></div>
    <h3>3. UPGRADE LEVEL</h3><div class="row" id="tLv"></div>
    <h3>4. PRACTICE DUMMY</h3><div class="row" id="tDummy"></div>
    <h3>5. MAP (ALL FREE HERE)</h3><select id="tMap"></select>
-   <button class="green big" id="tGo"><span>START TESTING</span><small>Practice field, no score limit</small></button>
+   <button class="green big" id="tGo"><span>START PRACTICE</span><small>Practice field, no score limit</small></button>
    <div class="small" style="margin-top:6px"><kbd>Q</kbd> or <kbd>Enter</kbd> ability &nbsp; <kbd>R</kbd> reset ball &nbsp; <kbd>Esc</kbd> back here<br>Move with WASD or arrows</div></div>
  </div>
 </div></div>
@@ -269,7 +271,7 @@ const W=1280,H=720,GROUND=640,GW=64,GT=455;
 const CHARS=[
  {id:'classic',name:'Classic Slime',color:'#3fd2ff',price:0,ab:[{n:"Power Kick",cd:7,k:30,d:"Your next touch is a rocket shot"},{n:"Slime Trampoline",cd:11,bot:"near",k:31,d:"A bouncy pad under the ball pops it in a sky-high lob at their goal, you can jump on it too"},{n:"Banana Kick",cd:19,big:1,range:1,k:32,d:"A curling shot that swerves through the air toward their goal"}]},
  {id:'fireball',name:'Fireball',color:'#ff6a1f',price:0,ab:[{n:"Fire Shot",cd:12,big:1,range:1,k:30,d:"Blast a nearby ball forward on fire"},{n:"Fire Trail",cd:12,k:31,d:"Leave a trail of flames: the ball rockets forward when it rolls over them"},{n:"Phoenix Flight",cd:15,big:1,k:32,d:"Grow fire wings: hold jump to glide, touches in the air are fire shots"}]},
- {id:'tim',name:'Tim',color:'#5b3a24',price:600,teacher:1,ab:[{n:"Sneaker Boomerang",cd:9,bot:"front",k:30,d:"Throw a sneaker that flies out and comes back, it smacks the ball at their goal"},{n:"Drip Check",cd:12,k:31,d:"Golden sneakers: super high jumps and headers aimed at the goal"},{n:"Golden Grip",cd:22,big:1,bot:"front",k:32,d:"Charge up a giant golden energy beam aimed at the ball: it blasts the ball and knocks them back"}]},
+ {id:'tim',name:'Tim',color:'#5b3a24',price:600,teacher:1,ab:[{n:"Sneaker Boomerang",cd:9,bot:"front",k:30,d:"Throw a sneaker that flies out and comes back, it smacks the ball at their goal"},{n:"Limited Drop",cd:12,k:31,d:"Tosses a designer shoebox that arcs onto the ball: it bursts open in a splash of paint and fresh sneakers, launching a nearby ball at their goal"},{n:"Golden Grip",cd:22,big:1,bot:"front",k:32,d:"Charge up a giant golden energy beam aimed at the ball: it blasts the ball, knocks them back and sprays a volley of sneakers with paint and sparkles"}]},
  {id:'david',name:'David Paquette',color:'#e4b78f',price:600,teacher:1,sy:1.7,ab:[{n:"Pop Quiz",cd:11,k:30,d:"A surprise quiz adds seconds to their ability cooldown"},{n:"Straight Line",cd:12,k:31,d:"y = mx + b: the ball stops falling and flies in perfectly straight lines"},{n:"Math Wall",cd:15,big:1,k:32,d:"A big chalkboard wall blocks your goal"}]},
  {id:'haley',name:'Haley',color:'#f5d0b5',price:600,teacher:1,ab:[{n:"Hall Pass Denied",cd:11,k:30,d:"A homing hall pass: no jumping for about 4s"},{n:"Detention Zone",cd:12,big:1,k:31,d:"A taped-off zone where they move at half speed"},{n:"Tiny Time-Out",cd:15,big:1,k:32,d:"Shrink them tiny and slow for about 8s"}]},
  {id:'janine',name:'Janine',color:'#6a4227',price:700,teacher:1,ab:[{n:"Liquid Nitrogen",cd:11,k:30,d:"A frosty puddle lands at their feet: step in it and they freeze"},{n:"Clone Potion",cd:12,k:31,d:"The ball splits into fake copies, only one is real"},{n:"Chain Reaction",cd:15,big:1,bot:"front",k:32,d:"A chain of explosions chases the ball and keeps popping it toward their goal"}]},
@@ -330,7 +332,8 @@ const MAPS=[
  {id:'underwater',name:'Underwater (Floaty Ball)',price:500,gm:'Slow floaty ball, bubble vents'},{id:'stadium',name:'Grand Stadium',price:600,gm:'Big night match, crowd waves'},{id:'candy',name:'Candy Land (Bouncy Floor)',price:450,gm:'Super bouncy floor'}
 ];
 // ================= SAVE =================
-const SAVE_KEY='slimeSoccerBHS_v1';
+const SAVE_KEY='slimeSoccerBHS_release_v1'; // official release: everyone starts fresh
+try{ localStorage.removeItem('slimeSoccerBHS_v1'); }catch(e){}
 function newPlayerSave(){ return {coins:200,chars:{classic:1,fireball:1},maps:{},up:{},abSel:{},cos:{hat:{none:1},face:{none:1},body:{none:1},trail:{none:1},ball:{classic:1},goal:{confetti:1}},eq:{hat:'none',face:'none',body:'none',trail:'none',ball:'classic',goal:'confetti'},char:'classic'}; }
 let SAVE;
 function loadSave(){
@@ -907,7 +910,7 @@ const ABIL={
      if((Math.abs(p.vx)>60||!p.grounded)&&Math.random()<0.7) part(p.x-Math.sign(p.vx||1)*p.r*0.7,p.y-rnd(4,p.r*0.8),{col:this.gold?'#ffd23a':'#59d7ff',size:rnd(3,6),life:.35,max:.35,vx:-p.vx*0.3,vy:rnd(-40,20)});
      if(this.cd<=0&&this.hits<2+lv&&!(o.st.shield>0)){ const d=Math.hypot(o.x-p.x,(o.y-o.r*0.5)-(p.y-p.r*0.5)); if(d<p.r+o.r+8){ this.cd=1.2; this.hits++; stun(o,0.45+lv*0.1); knock(o,(o.x>p.x?1:-1)*520,-380); popText(o.x,o.y-o.r-50,'TOO FRESH','#59d7ff',28); SFX.kick(); burst((o.x+p.x)/2,o.y-o.r*0.5,16,['#fff','#59d7ff','#ffd23a'],320); } } },
     draw(g){ const a=Math.min(1,p.st.drip*3); g.globalAlpha=a; const sx=p.r*0.55; drawSneaker(g,p.x-sx,p.y-7,0,this.gold,0.85); drawSneaker(g,p.x+sx,p.y-7,0,this.gold,0.85); g.globalAlpha=a*0.35; g.strokeStyle=this.gold?'#ffd23a':'#59d7ff'; g.lineWidth=4; g.beginPath(); g.ellipse(p.x,p.y-2,p.r*1.15,10,0,0,TAU); g.stroke(); g.globalAlpha=1; } });
-   impact(p.x,p.y-60,0.25); SFX.ability(); popText(p.x,p.y-p.r-40,gold?'GOLDEN DRIP':'FRESH KICKS','#ffd23a',26); },
+   impact(p.x,p.y-60,0.25); SFX.ability(); popText(p.x,p.y-p.r-40,gold?'GOLDEN KICKS':'FRESH KICKS','#ffd23a',26); },
   (p,o,lv)=>{ const b=G.ball; b.held=null; ent({type:'chain',owner:p.i,life:0.8,p,lv,
    update(dt){ const tx=p.x+dirA(p)*(p.r+24), ty=p.y-p.r*p.sy-26; if(this.t>0.15){ const dx=tx-b.x, dy=ty-b.y, d=Math.hypot(dx,dy)||1; const sp=Math.min(1500+lv*300,d*9); b.vx=dx/d*sp; b.vy=dy/d*sp; b.last=p.i; if(d<30) this.dead=true; } if(Math.random()<0.5) part(b.x,b.y,{col:'#ffd23a',size:3,life:.3,max:.3}); },
    draw(g){ const sx=p.x, sy=p.y-p.r*p.sy*0.4, k=Math.min(1,this.t/0.15); const ex=sx+(b.x-sx)*k, ey=sy+(b.y-sy)*k; const n=Math.max(4,Math.hypot(ex-sx,ey-sy)/10|0); for(let i=0;i<=n;i++){ const x=sx+(ex-sx)*i/n, y=sy+(ey-sy)*i/n+Math.sin(i*0.8+this.t*20)*3; g.fillStyle=i%2?'#ffd23a':'#d9a400'; g.beginPath(); g.ellipse(x,y,5,3.5,i%2?0:1.57,0,TAU); g.fill(); } g.strokeStyle='#a87400'; g.lineWidth=2; g.beginPath(); g.arc(ex,ey,b.r+4,0,TAU); g.stroke(); } }); SFX.clang(); }
@@ -1236,8 +1239,8 @@ function teleBehindBall(p,col){ const b=G.ball; burst(p.x,p.y-p.r*0.5,24,[col,'#
    draw(g,e){ const fl=Math.sin(G.time*20)*6; g.globalAlpha=0.55; g.fillStyle='#ff8a1e'; for(const s of [-1,1]){ g.beginPath(); g.moveTo(p.x+s*p.r*0.5,p.y-p.r*0.8); g.quadraticCurveTo(p.x+s*(p.r*1.9),p.y-p.r*1.9-fl,p.x+s*p.r*2.2,p.y-p.r*0.6); g.quadraticCurveTo(p.x+s*p.r*1.3,p.y-p.r*0.9,p.x+s*p.r*0.5,p.y-p.r*0.4); g.fill(); } }}); };
  // ---------- TIM ----------
  A.tim[10]=(p,o,lv)=>{ for(let i=0;i<3;i++) later(i*0.22,()=>{ shotAt(p,o,{noBall:1,sp:820,home:2200,trail:'#d0353a',rad:12,hit:(o)=>{ if(oHit(o,0.5,'stun',dirA(p)*240,-260,'SNEAKER','#d0353a')){ o.st.slow=Math.max(o.st.slow||0,2.6); o.st.slowTag='UNTIED LACES'; } SFX.pop(); },draw:(g,e)=>drawSneaker(g,e.x,e.y,e.rot,false,0.9)}); SFX.whoosh(); }); p.st.power=Math.max(p.st.power||0,2.5); popText(p.x,p.y-p.r-60,'SNEAKER VOLLEY','#fff',26); };
- A.tim[11]=(p,o,lv)=>{ const d=[5,5.5,6][lv]; p.st.boost=Math.max(p.st.boost||0,d); p.st.drip=d; overdrive(p,d); SFX.cheer(); impact(p.x,p.y-p.r,0.25); popText(p.x,p.y-p.r-70,'DRIP CHECK','#ffd23a',38); if(!(o.st.shield>0)){ o.st.confuse=Math.max(o.st.confuse||0,2.5); popText(o.x,o.y-o.r*o.sy-50,'BLINDED BY THE DRIP','#ffd23a',22); }
-  auraEnt(p,d,{tick(e){ e.nx=(e.nx||0)-1/60; if(e.nx<=0){ e.nx=0.42; const x=clamp(o.x+o.vx*0.3+rnd(-70,70),GW+30,W-GW-30); ent({type:'goldsneak',x,y:-30,vy:300,rot:0,life:2.5,hit:false,update(dt){ this.vy+=1400*dt; this.y+=this.vy*dt; this.rot+=dt*8; if(!this.hit&&Math.abs(o.x-this.x)<o.r*0.8&&this.y>o.y-o.r*o.sy&&this.y<o.y){ this.hit=true; this.dead=true; oHit(o,0.5,'stun',0,-200,'DRIPPED ON','#ffd23a'); o.st.slow=Math.max(o.st.slow||0,1.2); o.st.slowTag='DRIPPED'; SFX.pop(); } if(this.y>GROUND-8){ this.dead=true; burst(this.x,GROUND-6,8,['#ffd23a','#fff'],180); } },draw(g){ drawSneaker(g,this.x,this.y,this.rot,true,1.1); }}); } },
+ A.tim[11]=(p,o,lv)=>{ const d=[5,5.5,6][lv]; p.st.boost=Math.max(p.st.boost||0,d); p.st.drip=d; overdrive(p,d); SFX.cheer(); impact(p.x,p.y-p.r,0.25); popText(p.x,p.y-p.r-70,'FRESH KICKS','#ffd23a',38); if(!(o.st.shield>0)){ o.st.confuse=Math.max(o.st.confuse||0,2.5); popText(o.x,o.y-o.r*o.sy-50,'BLINDED BY THE SHINE','#ffd23a',22); }
+  auraEnt(p,d,{tick(e){ e.nx=(e.nx||0)-1/60; if(e.nx<=0){ e.nx=0.42; const x=clamp(o.x+o.vx*0.3+rnd(-70,70),GW+30,W-GW-30); ent({type:'goldsneak',x,y:-30,vy:300,rot:0,life:2.5,hit:false,update(dt){ this.vy+=1400*dt; this.y+=this.vy*dt; this.rot+=dt*8; if(!this.hit&&Math.abs(o.x-this.x)<o.r*0.8&&this.y>o.y-o.r*o.sy&&this.y<o.y){ this.hit=true; this.dead=true; oHit(o,0.5,'stun',0,-200,'BONKED','#ffd23a'); o.st.slow=Math.max(o.st.slow||0,1.2); o.st.slowTag='BONKED'; SFX.pop(); } if(this.y>GROUND-8){ this.dead=true; burst(this.x,GROUND-6,8,['#ffd23a','#fff'],180); } },draw(g){ drawSneaker(g,this.x,this.y,this.rot,true,1.1); }}); } },
    draw(g){ g.globalAlpha=0.5; g.fillStyle='#ffd23a'; drawStar(g,p.x+Math.sin(G.time*6)*p.r,p.y-p.r*1.5+Math.cos(G.time*6)*10,6); }}); };
  // ---------- DAVID ----------
  A.david[10]=(p,o,lv)=>{ const a=3+(Math.random()*7|0), c=4+(Math.random()*6|0); const q=a+' x '+c; shotAt(p,o,{noBall:1,sp:760,home:2600,rad:16,trail:'#fff',hit:(o)=>{ if(oHit(o,1.1,'frozen',0,0,q+' = ?','#fff')){ later(1.1,()=>{ o.st.nojump=Math.max(o.st.nojump||0,1.6); popText(o.x,o.y-o.r-60,'= '+(a*c),'#7dff6a',24); }); } SFX.math(); },
@@ -1392,22 +1395,51 @@ function paintSide(o,n){ const cols=['#ff3b5c','#ffd23a','#29d17a','#3fa9ff','#c
  A.fireball[22]=(p,o,lv)=>{ p.st.fly=7+lv*0.5; SFX.boom(); impact(p.x,p.y-p.r,0.25); popText(p.x,p.y-p.r*p.sy-70,'PHOENIX FLIGHT','#ffd23a',36);
   ent({type:'wings',owner:p.i,life:p.st.fly,front:false,update(){ if(Math.random()<0.8) part(p.x+rnd(-p.r,p.r),p.y-rnd(0,p.r),{col:Math.random()<.5?'#ff5a1f':'#ffd23a',size:rnd(4,8),vy:60,life:.35,max:.35}); },
    draw(g){ const a=Math.min(1,(this.life-this.t)*3), f=Math.sin(this.t*14)*0.35; g.save(); g.globalAlpha=a; for(const s of [-1,1]){ g.save(); g.translate(p.x+s*p.r*0.5,p.y-p.r*p.sy*0.7); g.rotate(s*(0.5+f)); g.fillStyle='rgba(255,120,30,.85)'; g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(s*60,-70,s*110,-20); g.quadraticCurveTo(s*60,-20,0,10); g.fill(); g.fillStyle='rgba(255,215,60,.9)'; g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(s*40,-40,s*75,-14); g.quadraticCurveTo(s*40,-10,0,8); g.fill(); g.restore(); } g.restore(); } }); };
- // ---------- TIM: sneakers and designer drip ----------
+ // ---------- TIM: sneakers and designer style ----------
  A.tim[20]=(p,o,lv)=>{ const d=dirA(p), out=520+lv*60; ent({type:'boomer',owner:p.i,x:p.x+d*p.r,y:p.y-p.r*p.sy*0.6,sx:p.x,d,life:2.6,rot:0,ret:false,hitB:false,hitO:false,
    update(dt){ this.rot+=dt*18; const sp=900; if(!this.ret){ this.x+=this.d*sp*dt; this.y-=Math.cos(this.t*5)*70*dt; if(Math.abs(this.x-this.sx)>out||this.x<20||this.x>W-20) this.ret=true; }
     else { const tx=p.x, ty=p.y-p.r*p.sy*0.6, dx=tx-this.x, dy=ty-this.y, dd=Math.hypot(dx,dy)||1; this.x+=dx/dd*sp*dt; this.y+=dy/dd*sp*dt; if(dd<p.r){ this.dead=true; SFX.pop(); } }
     const b=G.ball; if(!this.hitB&&!b.held&&Math.hypot(b.x-this.x,b.y-this.y)<b.r+22){ this.hitB=true; towardGoal(p,b,800+lv*40); burst(b.x,b.y,16,['#ffd23a','#fff'],260); SFX.kick(); }
    },
    draw(g){ drawSneaker(g,this.x,this.y,this.rot,lv>=2,1.25); } }); SFX.whoosh(); };
- A.tim[21]=(p,o,lv)=>{ const dur=6.5+lv*0.5; p.st.drip=dur; SFX.ability(); impact(p.x,p.y-60,0.2); popText(p.x,p.y-p.r*p.sy-50,'DRIP CHECK','#ffd23a',28);
-  ent({type:'drip2',owner:p.i,life:dur,front:true,update(){ if((Math.abs(p.vx)>60||!p.grounded)&&Math.random()<0.6) part(p.x,p.y-rnd(4,p.r),{col:'#ffd23a',size:rnd(3,6),life:.35,max:.35,vx:-p.vx*0.3}); },
-   draw(g){ const a=Math.min(1,(this.life-this.t)*3); g.globalAlpha=a; const sx=p.r*0.55; drawSneaker(g,p.x-sx,p.y-7,0,true,0.85); drawSneaker(g,p.x+sx,p.y-7,0,true,0.85); g.globalAlpha=1; } }); };
+ A.tim[21]=(p,o,lv)=>{ const cols=['#ff3b5c','#ffd23a','#29d17a','#3fa9ff','#c34bff','#ff8a1e','#ff5fa2']; const d=dirA(p), T=DROP_T;
+  const tx=clamp(G.ball.x+G.ball.vx*T*0.6,40,W-40), sx=clamp(p.x+d*30,30,W-30), sy=p.y-p.r*p.sy-10;
+  SFX.whoosh(); popText(p.x,p.y-p.r*p.sy-50,'LIMITED DROP!','#ff5fa2',26);
+  ent({type:'dropbox',owner:p.i,x:sx,y:sy,sx,sy,tx,life:T+1.2,opened:false,lv,
+   update(dt){ if(this.opened) return; const k=Math.min(1,this.t/T); this.x=this.sx+(this.tx-this.sx)*k; this.y=this.sy-Math.sin(k*Math.PI)*DROP_H+(Math.min(G.ball.y,GROUND-40)-this.sy)*k*k;
+    if(Math.random()<0.8) part(this.x,this.y+14,{col:cols[(Math.random()*cols.length)|0],size:rnd(3,6),life:.35,max:.35,vy:30});
+    if(k>=1){ this.opened=true; this.dead=true; const b=G.ball, x=this.x, y=this.y; SFX.pop(); SFX.boom(); G.shake=Math.max(G.shake,8);
+     burst(x,y,34,cols.concat(['#fff']),420); for(let i=0;i<6;i++){ const a=Math.random()*TAU, dd=rnd(10,90); G.splats.push({x:clamp(x+Math.cos(a)*dd,20,W-20),y:clamp(y+Math.sin(a)*dd,60,GROUND-10),r:rnd(16,34),col:cols[i%cols.length],t:0,life:2.0,seed:Math.random()*100}); }
+     ringFX(x,y,170,cols[(Math.random()*cols.length)|0],0.45,7);
+     // the box bursts open: fresh sneakers fly out, and the ball gets launched at their goal if it is close
+     for(let i=0;i<7;i++){ const a=-Math.PI/2+rnd(-1.2,1.2), sp=rnd(380,720); ent({type:'dropsneak',x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,rot:rnd(0,TAU),vr:rnd(-14,14),gold:i%3===0,life:1.6,
+       update(dt){ this.vy+=1500*dt; this.x+=this.vx*dt; this.y+=this.vy*dt; this.rot+=this.vr*dt; if(this.y>GROUND-8){ this.y=GROUND-8; this.vy*=-0.35; this.vx*=0.8; if(Math.abs(this.vy)<40) this.vy=0; } },
+       draw(g){ g.save(); g.globalAlpha=Math.min(1,(this.life-this.t)*2.5); drawSneaker(g,this.x,this.y,this.rot,this.gold,1.0); g.restore(); } }); }
+     ent({type:'dropboxopen',x,y,life:0.7,draw(g){ const a=Math.max(0,1-this.t/this.life); g.save(); g.globalAlpha=a; g.translate(this.x,this.y); g.fillStyle='#e8c48a'; g.fillRect(-30,-18,60,36); g.fillStyle='#c89a5a'; g.fillRect(-30,-18,60,8); g.fillStyle='#ff5fa2'; g.fillRect(-4,-18,8,36); g.restore(); } });
+     const near=Math.hypot(b.x-x,b.y-y)<DROP_R+lv*8;
+     if(near&&freeBall()){ towardGoal(p,b,DROP_SPD+lv*25,0,false); b.last=p.i; popText(b.x,b.y-44,'UNBOXED!','#ffd23a',26); }
+     if(Math.hypot(o.x-x,(o.y-o.r*0.5)-y)<DROP_R*0.8+o.r*0.5){ knock(o,(o.x>=x?1:-1)*260,-300); hitFX(o,cols); }
+    } },
+   draw(g){ if(this.opened) return; g.save(); g.translate(this.x,this.y); g.rotate(Math.sin(this.t*12)*0.15); g.fillStyle='#e8c48a'; rr(g,-28,-18,56,36,5); g.fill(); g.strokeStyle='#8a5a2a'; g.lineWidth=3; g.stroke(); g.fillStyle='#c89a5a'; rr(g,-31,-24,62,12,4); g.fill(); g.stroke(); g.fillStyle='#ff5fa2'; g.fillRect(-4,-24,8,42); g.fillStyle='#fff'; drawStar(g,14,-6,6,4); g.fill(); g.restore(); } }); };
  // Golden Grip: charged golden energy beam
  A.tim[22]=(p,o,lv)=>{ const CH0=1.1, BEAM=0.7, hh0=42+lv*5; SFX.ability(); tone(200,0.9,'sawtooth',0.1,900); popText(p.x,p.y-p.r*p.sy-60,'GOLDEN... GRIP...','#ffd23a',26);
   ent({type:'goldengrip',owner:p.i,life:CH0+BEAM+0.1,fired:false,front:true,hitB:false,hitO:false,
    hx(){ return p.x+dirA(p)*(p.r+16); }, hy(){ return p.y-p.r*p.sy*0.55; },
    update(dt){ if(this.t<CH0){ p.vx*=0.85; if(Math.random()<0.9){ const a=Math.random()*TAU, r=rnd(50,110); part(this.hx()+Math.cos(a)*r,this.hy()+Math.sin(a)*r,{vx:-Math.cos(a)*r*2.2,vy:-Math.sin(a)*r*2.2,col:Math.random()<.5?'#ffd23a':'#fff',size:rnd(3,6),life:.4,max:.4,drag:1}); } return; }
-    if(!this.fired){ this.fired=true; this.x0=this.hx(); this.y0=this.hy(); this.d=dirA(p); { const b=G.ball; let ax=b.x-this.x0, ay=b.y-this.y0; if(Math.hypot(ax,ay)<1){ ax=this.d; ay=0; } const al=Math.hypot(ax,ay); this.ux=ax/al; this.uy=ay/al; } SFX.boom(); tone(120,0.9,'sawtooth',0.18,60); G.shake=22; impact(this.x0,this.y0,0.3); popText(p.x,p.y-p.r*p.sy-80,'GOLDEN GRIP!','#ffd23a',42); }
+    if(!this.fired){ this.fired=true; this.x0=this.hx(); this.y0=this.hy(); this.d=dirA(p); { const b=G.ball; let ax=b.x-this.x0, ay=b.y-this.y0; if(Math.hypot(ax,ay)<1){ ax=this.d; ay=0; } const al=Math.hypot(ax,ay); this.ux=ax/al; this.uy=ay/al; } SFX.boom(); tone(120,0.9,'sawtooth',0.18,60); G.shake=22; impact(this.x0,this.y0,0.3); popText(p.x,p.y-p.r*p.sy-80,'GOLDEN GRIP!','#ffd23a',42);
+     // sneaker volley along the beam + creativity flair (mostly visual; sneakers give the ball at most one small nudge)
+     { const cols=['#ff3b5c','#ffd23a','#29d17a','#3fa9ff','#c34bff','#ff8a1e','#ff5fa2']; const N=16+lv*2, base=Math.atan2(this.uy,this.ux); const grip=this;
+      for(let i=0;i<N;i++){ const a=base+rnd(-0.42,0.42), sp=rnd(900,1500), delay=i*0.018;
+       ent({type:'gripsneak',front:true,owner:p.i,x:this.x0,y:this.y0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,rot:rnd(0,TAU),vr:rnd(-16,16),life:1.3+delay,delay,gold:Math.random()<0.6,col:cols[i%cols.length],
+        update(dt){ if(this.t<this.delay) return; this.x+=this.vx*dt; this.y+=this.vy*dt; this.vy+=260*dt; this.rot+=this.vr*dt; const b=G.ball;
+         if(SNEAK_PUSH>0&&!grip.sneakHit&&freeBall()&&Math.hypot(b.x-this.x,b.y-this.y)<b.r+20){ grip.sneakHit=true; const d=dirA(p); if(SNEAK_PUSH>0){ b.vx=d*Math.max(Math.abs(b.vx),SNEAK_PUSH); b.last=p.i; } b.last=p.i; SFX.pop(); burst(b.x,b.y,10,[this.col,'#fff'],240); }
+         if(Math.random()<0.6) part(this.x,this.y,{col:this.col,size:rnd(2,5),life:.3,max:.3});
+         if(this.x<-60||this.x>W+60||this.y<-60||this.y>GROUND+20) this.dead=true; },
+        draw(g){ if(this.t<this.delay) return; g.save(); g.globalAlpha=Math.min(1,(this.life-this.t)*3); drawSneaker(g,this.x,this.y,this.rot,this.gold,1.3); g.restore(); } }); }
+      for(let i=0;i<10;i++){ const a=base+rnd(-0.9,0.9), dd=rnd(40,260); G.splats.push({x:clamp(this.x0+Math.cos(a)*dd,20,W-20),y:clamp(this.y0+Math.sin(a)*dd,60,GROUND-10),r:rnd(22,48),col:cols[i%cols.length],t:0,life:2.2,seed:Math.random()*100}); }
+      for(let i=0;i<40;i++){ const a=base+rnd(-0.6,0.6), sp=rnd(200,900); part(this.x0,this.y0,{vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,col:Math.random()<.4?'#fff':cols[i%cols.length],size:rnd(3,7),life:.7,max:.7,drag:0.96}); }
+      for(let i=0;i<14;i++) later(i*0.04,()=>{ if(!grip.fired) return; const dd=rnd(30,700); ent({type:'gripspark',front:true,x:clamp(grip.x0+grip.ux*dd+rnd(-40,40),10,W-10),y:clamp(grip.y0+grip.uy*dd+rnd(-50,50),10,GROUND-10),life:0.5,s:rnd(8,18),draw(g){ const k=this.t/this.life; g.save(); g.globalAlpha=1-k; g.translate(this.x,this.y); g.rotate(k*2); g.fillStyle=i%2?'#fff':'#ffd23a'; drawStar(g,0,0,this.s*(1-k*0.5),4); g.fill(); g.restore(); } }); });
+     } }
     if(this.t<CH0+BEAM){ const b=G.ball; const inBeam=(x,y,r)=>{ const rx=x-this.x0, ry=y-this.y0, along=rx*this.ux+ry*this.uy; return along>-20&&Math.abs(rx*this.uy-ry*this.ux)<hh0+r; };
      if(!this.hitB&&!b.held&&inBeam(b.x,b.y,b.r)){ this.hitB=true; towardGoal(p,b,780+lv*30,0,false); b.fire=1.5; burst(b.x,b.y,40,['#ffd23a','#fff','#ff9f1a'],520); }
      if(!this.hitO&&inBeam(o.x,o.y-o.r*o.sy*0.5,o.r*0.7)){ this.hitO=true; if(!blocked(o)){ knock(o,this.ux*300,-650); hitFX(o,['#ffd23a','#fff']); popText(o.x,o.y-o.r*o.sy-50,'BLASTED','#ffd23a',26); } } } },
@@ -1532,6 +1564,8 @@ function paintSide(o,n){ const cols=['#ff3b5c','#ffd23a','#29d17a','#3fa9ff','#c
     if(this.x<-200||this.x>W+200) this.dead=true; },
    draw(g){ if(this.t<this.delay) return; drawRunWolf(g,this.x,GROUND,this.d,this.t,true); } }); };
 })();
+const DROP_T=0.55, DROP_H=230, DROP_R=150, DROP_SPD=760;
+const SNEAK_PUSH=0; // Golden Grip sneaker volley: ball nudge speed (0 = visual only)
 // ================= ABILITY REVAMP v5: every move has its own core effect =================
 // Freeze: Ice (beam on the player), Janine (floor trap), Time Keeper (freezes the BALL). Stun: Senor Fernando's Siesta only.
 // Goal blocking: David Paquette only. Senor Fernando is unchanged. All other kits use keys 30 (slot 1), 31 (slot 2), 32 (slot 3).
@@ -1562,7 +1596,7 @@ function freeBall(){ const b=G.ball; return !b.held&&!b.carried&&!b.cook; }
     if(Math.random()<0.8&&this.pts.length){ const q=this.pts[(Math.random()*this.pts.length)|0]; part(q.x+rnd(-10,10),GROUND-4,{col:Math.random()<.5?'#ff5a1f':'#ffd23a',size:rnd(4,8),vy:-rnd(60,160),life:.4,max:.4}); }
     const b=G.ball; if(this.zc<=0&&freeBall()&&b.y>GROUND-70&&this.pts.some(q=>Math.abs(b.x-q.x)<30)){ this.zc=0.3; b.vx=d*Math.max(Math.abs(b.vx),700+lv*30); b.vy=Math.min(b.vy,-280); b.fire=Math.max(b.fire||0,0.6); b.last=p.i; SFX.boom(); burst(b.x,GROUND-10,18,['#ff3b1f','#ffd23a'],320); } },
    draw(g){ for(const q of this.pts){ const k=1-(this.t-q.t)/2.2; g.globalAlpha=Math.max(0,k)*0.8; g.fillStyle='#ff5a1f'; g.beginPath(); g.moveTo(q.x-14,GROUND); g.quadraticCurveTo(q.x-6,GROUND-30*k-Math.sin(this.t*20+q.x)*6,q.x,GROUND-40*k); g.quadraticCurveTo(q.x+6,GROUND-30*k,q.x+14,GROUND); g.fill(); g.fillStyle='#ffd23a'; g.beginPath(); g.ellipse(q.x,GROUND-8,6,12*k,0,0,TAU); g.fill(); } g.globalAlpha=1; } }); };
-  // ---------- TIM: sneakers and designer drip ----------
+  // ---------- TIM: sneakers and designer style ----------
  al('tim',30,20); al('tim',31,21); al('tim',32,22);
  // ---------- DAVID PAQUETTE: math ----------
  al('david',30,21); // Pop Quiz
@@ -1728,7 +1762,7 @@ function updatePlayer(p,dt){
   const tv=((inp.r?1:0)-(inp.l?1:0))*spd;
   if((G.rink[p.side]>0||G.map==='icerink')&&p.grounded) p.vx+=(tv-p.vx)*Math.min(1,dt*(G.rink[p.side]>0?1.6:2.4)); else p.vx=tv;
   if(s.dash>0) p.vx=s.dashDir*s.dashSpd;
-  if(inp.j&&p.grounded&&!(s.nojump>0)){ p.vy=-(860*(s.boost>0?1.1:1)*(s.drip>0?1.2:1)*(s.heavy>0?0.65:1)*(s.shrink>0?0.85:1))*(gm<1?0.75:1)*((G.mf&&G.mf.pjump)||1); p.grounded=false; SFX.jump(); p.sq=-0.4; }
+  if(inp.j&&p.grounded&&!(s.nojump>0)){ p.vy=-(860*(s.boost>0?1.1:1)*(s.heavy>0?0.65:1)*(s.shrink>0?0.85:1))*(gm<1?0.75:1)*((G.mf&&G.mf.pjump)||1); p.grounded=false; SFX.jump(); p.sq=-0.4; }
   if(inp.d&&!p.grounded) p.vy+=3200*dt;
   if(inp.dp&&p.grounded&&p.kickCd<=0){ p.kickCd=0.55; p.sq=0.5; const b=G.ball; const dx=b.x-p.x, dy=b.y-(p.y-p.r*0.4); if(Math.hypot(dx,dy)<p.r+b.r+45&&!b.held){ b.vx=dirA(p)*720+p.vx*0.3; b.vy=-480; b.last=p.i; SFX.kick(); burst(b.x,b.y,10,['#fff'],250); } else tone(200,0.06,'sine',0.08,120);
    if(G.ball.held===p){ releaseHeld(p); } }
@@ -1805,7 +1839,7 @@ function updateBall(dt){
     const sp=Math.hypot(b.vx,b.vy); if(sp>200) SFX.bounce(sp/1000);
     if(p.st.power>0&&((G.mode==='tester'&&!G.bench)||(G.playT||0)>=1.5)){ p.st.power=0; const m=[1,1.12,1.25][p.lv]; b.vx=dirA(p)*800*m; b.vy=Math.min(b.vy,-300); b.fire=1; SFX.boom(); burst(b.x,b.y,30,['#3fd2ff','#fff','#ffd23a'],500); G.shake=10; }
     if(p.st.slam>0&&!p.grounded){ p.st.slam=0; b.vx=dirA(p)*(640+p.lv*60); b.vy=700; b.fire=1; SFX.boom(); impact(b.x,b.y,0.3); popText(b.x,b.y-40,'SLAM DUNK','#ff8a1e',34); }
-    if(G.time-(p.tmT||-1)>0.15){ p.tmT=G.time; if(p.st.weak>0){ b.vx*=0.45; b.vy*=0.6; } if(p.st.drip>0&&!p.grounded){ const gx=p.side?0:W; shootBallAt(b,gx,GT+(GROUND-GT)*0.4-Math.abs(gx-b.x)*0.18,760); burst(b.x,b.y,14,['#ffd23a','#fff'],260); } if(p.st.fly>0&&!p.grounded){ const gx=p.side?0:W; shootBallAt(b,gx,GT+(GROUND-GT)*0.45-Math.abs(gx-b.x)*0.16,960); b.fire=Math.max(b.fire||0,0.8); } }
+    if(G.time-(p.tmT||-1)>0.15){ p.tmT=G.time; if(p.st.weak>0){ b.vx*=0.45; b.vy*=0.6; } if(p.st.fly>0&&!p.grounded){ const gx=p.side?0:W; shootBallAt(b,gx,GT+(GROUND-GT)*0.45-Math.abs(gx-b.x)*0.16,960); b.fire=Math.max(b.fire||0,0.8); } }
    }
   }
   // mega fireball hits opponent
@@ -2022,7 +2056,7 @@ function drawHUD(g){
  // players
  for(const p of G.players){ const L=p.i===0; const x0=L?16:W-16; const ch=CH[p.cid];
   g.textAlign=L?'left':'right'; g.textBaseline='alphabetic'; g.font='900 18px Arial Black,Arial'; g.fillStyle=L?'#7dff6a':'#59b7ff'; g.lineWidth=4; g.strokeStyle='rgba(0,0,0,.6)';
-  const TM=G.mode==='tester'; const nm=TM?(p.i===0?'TESTING - '+ch.name.toUpperCase()+'  POWER LV'+(p.lv+1):(p.dummy?'PRACTICE DUMMY':'PRACTICE BOT')):(G.mode==='bot'&&p.i===1?'BOT - ':'P'+(p.i+1)+' - ')+ch.name.toUpperCase()+(p.up?'  LV'+(p.up+1):''); g.strokeText(nm,x0,30); g.fillText(nm,x0,30);
+  const TM=G.mode==='tester'; const nm=TM?(p.i===0?'PRACTICE - '+ch.name.toUpperCase()+'  POWER LV'+(p.lv+1):(p.dummy?'PRACTICE DUMMY':'PRACTICE BOT')):(G.mode==='bot'&&p.i===1?'BOT - ':'P'+(p.i+1)+' - ')+ch.name.toUpperCase()+(p.up?'  LV'+(p.up+1):''); g.strokeText(nm,x0,30); g.fillText(nm,x0,30);
   if(TM&&p.i===1) continue;
   if(!p.bot&&!TM){ drawCoin(g,L?x0+10:x0-10,48,9); g.font='bold 16px Arial'; g.fillStyle='#ffd23a'; g.textAlign=L?'left':'right'; const ct=''+SAVE.p[p.i].coins; g.strokeText(ct,L?x0+24:x0-24,54); g.fillText(ct,L?x0+24:x0-24,54); }
   for(let k=0;k<1;k++){ const AB_=ch.ab[p.abi||0]||ch.ab[0]; const cx=L?x0+30+k*84:x0-30-k*84, cy=96; const rdy=p.cds[k]<=0; const far=rdy&&AB_.range&&!ballInRange(p);
@@ -2072,7 +2106,7 @@ function drawCut(g,c){ const t=c.t, m=c.max, e=x=>1-Math.pow(1-Math.max(0,Math.m
  if(t<0.14){ g.fillStyle='rgba(255,255,255,'+(0.5*(1-t/0.14))+')'; g.fillRect(0,0,W,H); }
 }
 function drawTesterHUD(g){ const p=G.players[0], ab=CH[p.cid].ab[p.abi||0]; g.save(); g.fillStyle='rgba(10,10,14,.8)'; rr(g,340,H-58,600,44,12); g.fill(); g.strokeStyle='#ffd23a'; g.lineWidth=2; g.stroke();
- g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#ffd23a'; g.font='900 16px Arial Black,Arial'; g.fillText('TESTER: '+CH[p.cid].name.toUpperCase()+' - '+ab.n.toUpperCase()+'  [Q / ENTER]',640,H-43); g.fillStyle='#ccc'; g.font='bold 12px Arial'; g.fillText('Power level '+(p.lv+1)+'   -   R reset ball   -   ESC back to tester   -   dummy: '+(G.tester.dummy==='bot'?'bot':'stands still'),640,H-24); g.restore(); }
+ g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#ffd23a'; g.font='900 16px Arial Black,Arial'; g.fillText('PRACTICE: '+CH[p.cid].name.toUpperCase()+' - '+ab.n.toUpperCase()+'  [Q / ENTER]',640,H-43); g.fillStyle='#ccc'; g.font='bold 12px Arial'; g.fillText('Power level '+(p.lv+1)+'   -   R reset ball   -   ESC back to practice   -   dummy: '+(G.tester.dummy==='bot'?'bot':'stands still'),640,H-24); g.restore(); }
 function render(){
  if(!G) return;
  g.setTransform(1,0,0,1,0,0); g.lineJoin='round'; og.lineJoin='round'; drawWorld(g);
@@ -2166,7 +2200,6 @@ function goMenu(){ UI.paused=false; show('menu'); refreshCoins(); startMatch({mo
 $('#b2p').onclick=()=>{ auInit(); UI.mode='2p'; SAVE.lastMode='2p'; save(); openSelect(); };
 $('#bBot').onclick=()=>{ auInit(); UI.mode='bot'; SAVE.lastMode='bot'; save(); openSelect(); };
 $('#bShop').onclick=()=>{ auInit(); openShop(); };
-$('#bTester').onclick=()=>{ auInit(); openTester(); };
 function cutLabel(){ $('#bCut').textContent='CUTSCENES: '+(SAVE.cutscenes===false?'OFF':'ON'); }
 $('#bCut').onclick=()=>{ SAVE.cutscenes=SAVE.cutscenes===false; save(); cutLabel(); SFX.pop(); }; cutLabel();
 // ---- ability tester (nothing here touches saves) ----
@@ -2302,6 +2335,8 @@ $('#bResMenu').onclick=()=>goMenu();
 // ---- secret button: +1500 coins to both players, only the coin sound ----
 $('#secret').addEventListener('click',e=>{ e.stopPropagation(); auInit(); SAVE.p[0].coins+=1500; SAVE.p[1].coins+=1500; save(); SFX.coin(); refreshCoins(); if($('#shop').classList.contains('on')) renderShop(); if($('#shop2').classList.contains('on')) renderShop2(); });
 $('#secret2').addEventListener('click',e=>{ e.stopPropagation(); auInit(); SAVE.p[0].coins+=15000; SAVE.p[1].coins+=15000; save(); SFX.coin(); refreshCoins(); if($('#shop').classList.contains('on')) renderShop(); if($('#shop2').classList.contains('on')) renderShop2(); });
+// ---- secret bottom-left corner: opens the practice room to try any move (nothing is saved there) ----
+$('#secretT').addEventListener('click',e=>{ e.stopPropagation(); auInit(); if(G&&G.mode!=='demo'&&G.mode!=='tester'&&G.state!=='over') return; openTester(); });
 // ---- loop ----
 let lastT=performance.now(), acc=0; const MENU_EL=document.getElementById('menu'); homeInit();
 function loop(now){
