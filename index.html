@@ -98,6 +98,8 @@ button.big:active{transform:translateY(2px) scale(.98)}
 .abL{width:96px;flex:none;text-align:center}
 .card.abc .abL img{width:96px}
 .card.abc.locked .abL img{filter:grayscale(1) brightness(.5)}
+.card.vbc{flex-wrap:wrap}
+.vbBtns button{margin:0;padding:4px 12px;font-size:12px;min-width:64px;white-space:nowrap}
 .abopts{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
 .card .abopt{margin:0;padding:4px 8px;font-size:12px;border-radius:8px;text-align:left;display:block;width:100%;background:linear-gradient(180deg,#3a6fd8,#2a50a8);box-shadow:0 3px 0 #13285a;transform:none}
 .card .abopt.sel{background:linear-gradient(180deg,#4cd65a,#239a30);box-shadow:0 3px 0 #0e4e15}
@@ -715,6 +717,17 @@ function drawDetailOver(g,cid,x,y,rw,h,s,t,face,ex,ey,sep,er){
    for(const dx of [-0.42,0.42]){ const gx=x+dx*rw, gy=y-h*0.8; g.fillStyle='#c9a24a'; g.beginPath(); g.arc(gx,gy,8*s,0,TAU); g.fill(); g.strokeStyle='#6b4e12'; g.lineWidth=1.3*s; g.stroke(); g.fillStyle='rgba(170,235,255,.85)'; g.beginPath(); g.arc(gx,gy,5.6*s,0,TAU); g.fill(); g.fillStyle='rgba(255,255,255,.8)'; g.beginPath(); g.ellipse(gx-2*s,gy-2*s,2*s,1.2*s,-0.6,0,TAU); g.fill(); }
    g.strokeStyle='#0a3d2e'; g.lineWidth=2.2*s; g.lineCap='round'; for(const dx of [-sep,sep]){ g.beginPath(); g.moveTo(ex+dx-er*1.0,ey-er*1.55); g.quadraticCurveTo(ex+dx,ey-er*1.8,ex+dx+er*1.0,ey-er*1.55); g.stroke(); }
    break; }
+  case 'akita': { // thick, clumpy dark hair with texture, brows, BHS pin
+   const cl=[[-0.78,-0.62,9],[-0.62,-0.86,11],[-0.36,-1.0,12],[-0.08,-1.07,13],[0.22,-1.05,12],[0.48,-0.95,12],[0.7,-0.75,10],[-0.22,-1.16,9],[0.08,-1.18,9],[0.36,-1.12,8]];
+   for(const [tx,ty,tr] of cl){ const cx2=x+tx*rw, cy2=y+ty*h;
+    g.fillStyle='#16110d'; g.beginPath(); g.moveTo(cx2-tr*s,cy2+4*s); g.quadraticCurveTo(cx2-tr*0.9*s,cy2-tr*1.5*s,cx2+tx*5*s,cy2-tr*1.6*s); g.quadraticCurveTo(cx2+tr*0.9*s,cy2-tr*1.2*s,cx2+tr*s,cy2+4*s); g.closePath(); g.fill();
+    g.strokeStyle='rgba(96,72,52,.55)'; g.lineWidth=1*s; for(let k=-1;k<=1;k++){ g.beginPath(); g.arc(cx2+k*tr*0.32*s+tx*2*s,cy2-tr*0.45*s,tr*0.2*s,Math.PI*0.9,Math.PI*2.1); g.stroke(); }
+    g.strokeStyle='rgba(190,160,130,.22)'; g.lineWidth=1*s; g.beginPath(); g.arc(cx2-tr*0.2*s,cy2-tr*0.75*s,tr*0.35*s,Math.PI*1.05,Math.PI*1.6); g.stroke(); }
+   g.fillStyle='#16110d'; g.beginPath(); g.ellipse(x,y-h*0.93,rw*0.86,h*0.15,0,0,TAU); g.fill();
+   g.strokeStyle='#24180f'; g.lineWidth=2.4*s; g.lineCap='round'; for(const dx of [-sep,sep]){ g.beginPath(); g.moveTo(ex+dx-er*0.95,ey-er*1.55); g.quadraticCurveTo(ex+dx,ey-er*1.95,ex+dx+er*0.95,ey-er*1.6); g.stroke(); }
+   g.strokeStyle='rgba(20,12,8,.55)'; g.lineWidth=1.4*s; for(const dx of [-sep,sep]){ g.beginPath(); g.arc(ex+dx,ey,er*1.05,Math.PI*1.1,Math.PI*1.9); g.stroke(); }
+   g.fillStyle='rgba(120,40,30,.18)'; for(const dx of [-sep*1.75,sep*1.75]){ g.beginPath(); g.ellipse(ex+dx,ey+er*1.25,er*0.75,er*0.4,0,0,TAU); g.fill(); }
+   const px=x-face*rw*0.42, py=y-h*0.24; g.fillStyle='#ffd23a'; g.beginPath(); g.arc(px,py,6*s,0,TAU); g.fill(); g.strokeStyle='#a87400'; g.lineWidth=1.2*s; g.stroke(); g.fillStyle='#d0353a'; g.font='900 '+(5*s)+'px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('BHS',px,py+0.5); g.textBaseline='alphabetic'; break; }
   case 'lifeguard': { // red rescue cap with white brim and cross, whistle? sunglasses
    g.fillStyle='#e8302a'; g.beginPath(); g.ellipse(x,y-h*0.86,rw*0.92,h*0.2,0,Math.PI,TAU); g.fill(); g.fillRect(x-rw*0.92,y-h*0.87,rw*1.84,4*s);
    g.fillStyle='#fff'; g.beginPath(); g.ellipse(x+face*rw*0.75,y-h*0.85,rw*0.42,4.5*s,face*0.12,0,TAU); g.fill();
@@ -3090,7 +3103,7 @@ function fillShopGrid(gr,pi,tab,rerender){
    d.appendChild(opts); gr.appendChild(d); }
   } else if(tab==='vb'){
   for(const c of VBCHARS.filter(c=>c.vbOnly)){ const owned=!!sp.chars[c.id]; const lv=sp.up[c.id]||0; const names=UPG[c.id]; const cur=abIdx(sp,c.id);
-   const d=document.createElement('div'); d.className='card abc'+(owned?'':' locked'); d.dataset.vbchar=c.id;
+   const d=document.createElement('div'); d.className='card abc vbc'+(owned?'':' locked'); d.dataset.vbchar=c.id;
    d.innerHTML='<span class="tag" style="background:#3fc6ff;color:#03283a">VOLLEYBALL ONLY</span><div class="abL"><img src="'+charImg(c.id,sp.eq)+'"><div class="nm">'+c.name+'</div><div class="ab">Upgrades '+lv+' / '+MAX_UP+'</div></div>';
    const opts=document.createElement('div'); opts.className='abopts';
    c.ab.forEach((ab,i)=>{ const un=owned&&abUnlocked(lv,i); const b=document.createElement('button'); b.className='abopt'+(cur===i&&owned?' sel':'')+(un?'':' lock'); b.dataset.ai=i;
@@ -3098,7 +3111,7 @@ function fillShopGrid(gr,pi,tab,rerender){
     if(!un) b.disabled=true; else b.onclick=()=>{ sp.abSel[c.id]=i; save(); rerender(); SFX.pop(); };
     opts.appendChild(b); });
    d.appendChild(opts);
-   const row=document.createElement('div'); row.style.cssText='display:flex;gap:6px;justify-content:center;margin-top:6px';
+   const row=document.createElement('div'); row.className='vbBtns'; row.style.cssText='display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:flex-end;flex:0 0 100%;margin-top:2px';
    const selc=sp.charVB===c.id;
    const b1=owned?btn(selc?'SELECTED':'SELECT','green',()=>{ sp.charVB=c.id; save(); rerender(); SFX.pop(); },selc):btn('<i class="coin"></i>'+c.price,'gold',()=>buy(pi,c.price,s=>{ s.chars[c.id]=1; s.charVB=c.id; },rerender));
    b1.dataset.buy=c.id; row.appendChild(b1);
